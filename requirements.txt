@@ -1,0 +1,8 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+flask
+pillow
+pytesseract
+open-clip-torch
+torch
+requests
+numpy

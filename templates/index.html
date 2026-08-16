@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedVerify</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f7f4;
+      --surface: #ffffff;
+      --ink: #17241f;
+      --ink-muted: #5c6a63;
+      --teal: #0f6e56;
+      --teal-light: #e1f5ee;
+      --blue: #185fa5;
+      --blue-light: #e6f1fb;
+      --line: #dedbd1;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      margin: 0;
+      line-height: 1.6;
+    }
+    .wrap {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 36px;
+    }
+    .wordmark {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .wordmark span { color: var(--teal); }
+    .nav-pill {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--teal);
+      text-decoration: none;
+      background: var(--teal-light);
+      padding: 7px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .nav-pill:hover { background: #cdeee1; }
+
+    h1 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 28px;
+      font-weight: 600;
+      margin: 0 0 8px;
+      letter-spacing: -0.01em;
+    }
+    .lede {
+      color: var(--ink-muted);
+      font-size: 15.5px;
+      margin: 0 0 32px;
+      max-width: 46ch;
+    }
+
+    .error {
+      color: #4a1b0c;
+      background: #faece7;
+      border: 1px solid #f0997b;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .card h2 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0 0 4px;
+    }
+    .card .sub {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin: 0 0 20px;
+    }
+
+    /* Scan frame — the signature element */
+    .scan-frame {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #eef0eb;
+      min-height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .scan-frame::before,
+    .scan-frame::after,
+    .scan-frame .corner-tl,
+    .scan-frame .corner-br {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border: 2.5px solid var(--teal);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .scan-frame::before { top: 10px; left: 10px; border-right: none; border-bottom: none; border-radius: 4px 0 0 0; }
+    .scan-frame::after { top: 10px; right: 10px; border-left: none; border-bottom: none; border-radius: 0 4px 0 0; }
+    .scan-frame .corner-tl { bottom: 10px; left: 10px; border-right: none; border-top: none; border-radius: 0 0 0 4px; }
+    .scan-frame .corner-br { bottom: 10px; right: 10px; border-left: none; border-top: none; border-radius: 0 0 4px 0; }
+    .scan-frame .placeholder {
+      color: var(--ink-muted);
+      font-size: 13px;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    video, canvas, img.preview {
+      width: 100%;
+      display: block;
+    }
+    canvas { display: none; }
+    video, img.preview { display: none; }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: #0c5745; }
+    button.secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    button.secondary:hover { background: #f1f0eb; }
+
+    #cameraMessage {
+      font-size: 13px;
+      color: #993c1d;
+      margin: 10px 0 0;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 20px 0;
+      color: var(--ink-muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+
+    .file-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    input[type="file"] {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .submit-row { margin-top: 20px; }
+
+    .footnote {
+      margin-top: 24px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .footnote .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--blue);
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <a href="/" class="wordmark">Med<span>Verify</span></a>
+    <a href="/iot-info" class="nav-pill">How the sensor layer works &rarr;</a>
+  </div>
+
+  <h1>Scan a medicine strip</h1>
+  <p class="lede">Checks whether the packaging matches a known-genuine reference — a plausibility read, not a lab test.</p>
+
+  {% if error %}
+    <div class="error">{{ error }}</div>
+  {% endif %}
+
+  <div class="card">
+    <h2>Packaging check</h2>
+    <p class="sub">Use your camera or upload a photo of the strip or box.</p>
+
+    <div class="scan-frame">
+      <div class="corner-tl"></div>
+      <div class="corner-br"></div>
+      <video id="video" autoplay playsinline></video>
+      <canvas id="canvas"></canvas>
+      <img id="preview" class="preview">
+      <div class="placeholder" id="scanPlaceholder">Camera preview will appear here</div>
+    </div>
+
+    <p id="cameraMessage"></p>
+
+    <div class="actions">
+      <button type="button" id="startCameraBtn">Start camera</button>
+      <button type="button" id="captureBtn" class="secondary" style="display:none;">Capture</button>
+      <button type="button" id="retakeBtn" class="secondary" style="display:none;">Retake</button>
+    </div>
+
+    <div class="divider">or</div>
+
+    <form id="uploadForm" action="/analyze" method="POST" enctype="multipart/form-data">
+      <div class="file-row">
+        <input type="file" id="fileInput" name="photo" accept="image/*">
+      </div>
+      <div class="submit-row">
+        <button type="submit">Analyze</button>
+      </div>
+    </form>
+  </div>
+
+  <p class="footnote"><span class="dot"></span>Layer 1 of 2 — packaging plausibility check. Tablet-level verification is handled by the sensor layer.</p>
+
+</div>
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const preview = document.getElementById('preview');
+    const startCameraBtn = document.getElementById('startCameraBtn');
+    const captureBtn = document.getElementById('captureBtn');
+    const retakeBtn = document.getElementById('retakeBtn');
+    const cameraMessage = document.getElementById('cameraMessage');
+    const fileInput = document.getElementById('fileInput');
+    const scanPlaceholder = document.getElementById('scanPlaceholder');
+
+    let stream = null;
+
+    startCameraBtn.addEventListener('click', async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = stream;
+        video.style.display = 'block';
+        preview.style.display = 'none';
+        scanPlaceholder.style.display = 'none';
+        startCameraBtn.style.display = 'none';
+        captureBtn.style.display = 'inline-block';
+        cameraMessage.textContent = '';
+      } catch (err) {
+        cameraMessage.textContent = 'Camera not available or permission denied. Use the file upload below instead.';
+      }
+    });
+
+    captureBtn.addEventListener('click', () => {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0);
+
+      canvas.toBlob((blob) => {
+        const file = new File([blob], 'capture.jpg', { type: 'image/jpeg' });
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(file);
+        fileInput.files = dataTransfer.files;
+
+        preview.src = canvas.toDataURL('image/jpeg');
+        preview.style.display = 'block';
+        video.style.display = 'none';
+        captureBtn.style.display = 'none';
+        retakeBtn.style.display = 'inline-block';
+
+        if (stream) {
+          stream.getTracks().forEach(track => track.stop());
+        }
+      }, 'image/jpeg');
+    });
+
+    retakeBtn.addEventListener('click', () => {
+      preview.style.display = 'none';
+      retakeBtn.style.display = 'none';
+      scanPlaceholder.style.display = 'block';
+      startCameraBtn.style.display = 'inline-block';
+      fileInput.value = '';
+    });
+  </script>
+</body>
+</html>
