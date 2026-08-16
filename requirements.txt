@@ -6,3 +6,5 @@ open-clip-torch
 torch
 requests
 numpy
+python-dotenv
+gunicorn
